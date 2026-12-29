@@ -783,6 +783,29 @@
                         <input type="text" id="areaMutation" data-label="Mutation Land Area" placeholder="e.g., 4.50 Dec"
                             class="dynamic-field input-3d w-full min-h-[52px] rounded-lg px-4 py-3 placeholder:text-slate-400">
                     </div>
+
+                    <!-- Khajna Land Area -->
+                    <div class="card-3d-section rounded-xl p-4" data-card="areaKhajna">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="areaKhajna" class="text-xs font-bold text-slate-700">Khajna Land Area</label>
+                            <div class="flex gap-1.5 no-print">
+                                <button type="button" onclick="openCalculator('areaKhajna')" class="btn-3d-mini inline-flex items-center gap-1" title="Open Calculator">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="4" y="2" width="16" height="20" rx="2"/>
+                                        <line x1="8" y1="6" x2="16" y2="6"/>
+                                        <line x1="16" y1="14" x2="16" y2="18"/>
+                                        <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>
+                                    </svg>
+                                    <span>Calc</span>
+                                </button>
+                                <button type="button" onclick="transformSingle('areaKhajna', 'upper')" class="btn-3d-mini">AA</button>
+                                <button type="button" onclick="transformSingle('areaKhajna', 'pro')" class="btn-3d-mini">Pro</button>
+                                <button type="button" onclick="copyField('areaKhajna')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy areaKhajna field">Copy</button>
+                            </div>
+                        </div>
+                        <input type="text" id="areaKhajna" data-label="Khajna Land Area" placeholder="e.g., 4.50 Dec"
+                            class="dynamic-field input-3d w-full min-h-[52px] rounded-lg px-4 py-3 placeholder:text-slate-400">
+                    </div>
                 </div>
             </div>
 
