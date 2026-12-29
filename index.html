@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Valuation Observation Form — 3D Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Roboto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Keep native scrolling fast and responsive */
+        html {
+            scroll-behavior: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        /* =========================================================
+           3D STUDIO BACKGROUND & ROOT VARIABLES
+           ========================================================= */
+        :root {
+            --studio-bg: radial-gradient(circle at 20% 10%, #f1f5f9 0%, #e2e8f0 45%, #cbd5e1 100%);
+            --card-surface: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            --field-font: 'Inter', sans-serif;
+            --field-size: 15px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--studio-bg);
+            background-attachment: scroll;
+            color: #1e293b;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* =========================================================
+           STICKY 3D GLASSMORPHIC TOOLBAR
+           ========================================================= */
+        .toolbar-3d {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-bottom: 3px solid rgba(148, 163, 184, 0.35);
+            box-shadow:
+                0 12px 28px -8px rgba(15, 23, 42, 0.14),
+                0 4px 10px -2px rgba(15, 23, 42, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 1);
+        }
+
+        /* =========================================================
+           ELEVATED 3D FLOATING CARDS
+           ========================================================= */
+        .card-3d-main {
+            background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow:
+                0 28px 55px -16px rgba(15, 23, 42, 0.22),
+                0 12px 24px -8px rgba(15, 23, 42, 0.12),
+                0 2px 0 0 #cbd5e1,
+                inset 0 2px 0 rgba(255, 255, 255, 1);
+        }
+
+        .card-3d-section {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow:
+                0 12px 22px -10px rgba(15, 23, 42, 0.12),
+                0 4px 0 0 #d5dde7,
+                inset 0 1px 0 rgba(255, 255, 255, 1);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card-3d-section:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 18px 30px -12px rgba(15, 23, 42, 0.16),
+                0 5px 0 0 #cbd5e1,
+                inset 0 1px 0 rgba(255, 255, 255, 1);
+        }
+
+        .card-3d-section.active-card {
+            border-color: #60a5fa;
+            box-shadow:
+                0 18px 30px -10px rgba(37, 99, 235, 0.18),
+                0 5px 0 0 #93c5fd,
+                inset 0 1px 0 rgba(255, 255, 255, 1);
+        }
+
+        /* Blue-tinted 3D sub-card for DETAILS SUMMARY */
+        .card-3d-summary {
+            background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%);
+            border: 1px solid rgba(191, 219, 254, 0.95);
+            box-shadow:
+                0 14px 26px -10px rgba(30, 64, 175, 0.15),
+                0 5px 0 0 #bfdbfe,
+                inset 0 2px 0 rgba(255, 255, 255, 0.85);
+        }
+
+        /* Rose-tinted 3D sub-card for NEGATIVE REMARKS */
+        .card-3d-danger {
+            background: linear-gradient(145deg, #fff1f2 0%, #ffe4e6 100%);
+            border: 1px solid rgba(254, 205, 211, 0.95);
+            box-shadow:
+                0 12px 22px -10px rgba(190, 18, 60, 0.12),
+                0 4px 0 0 #fecdd3,
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .card-3d-danger.active-card {
+            border-color: #fb7185;
+            box-shadow:
+                0 16px 26px -10px rgba(225, 29, 72, 0.2),
+                0 5px 0 0 #fda4af,
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        /* =========================================================
+           RECESSED / SUNKEN 3D INPUT FIELDS
+           ========================================================= */
+        .input-3d {
+            font-family: var(--field-font);
+            font-size: var(--field-size);
+            line-height: 1.55;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            box-shadow:
+                inset 0 3px 6px rgba(15, 23, 42, 0.11),
+                inset 0 1px 2px rgba(15, 23, 42, 0.08),
+                0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            color: #0f172a;
+        }
+
+        .input-3d:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: #3b82f6;
+            transform: translateY(-1px);
+            box-shadow:
+                0 8px 18px -6px rgba(59, 130, 246, 0.24),
+                0 0 0 3px rgba(59, 130, 246, 0.18),
+                inset 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .input-3d-danger {
+            background: #fff5f6;
+            border-color: #fecdd3;
+        }
+
+        .input-3d-danger:focus {
+            background: #ffffff;
+            border-color: #e11d48;
+            box-shadow:
+                0 8px 18px -6px rgba(225, 29, 72, 0.22),
+                0 0 0 3px rgba(225, 29, 72, 0.16),
+                inset 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        /* =========================================================
+           TACTILE 3D PUSH BUTTONS
+           ========================================================= */
+        .btn-3d {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+            font-weight: 700;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            overflow: hidden;
+        }
+
+        /* Glossy top highlight sheen */
+        .btn-3d::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 45%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+        }
+
+        /* Slate / Dark Neutral 3D Button */
+        .btn-3d-dark {
+            background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+            color: #ffffff;
+            box-shadow:
+                0 4px 0 0 #0f172a,
+                0 8px 14px -4px rgba(15, 23, 42, 0.38),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        .btn-3d-dark:hover { filter: brightness(1.08); }
+        .btn-3d-dark:active {
+            transform: translateY(3px);
+            box-shadow:
+                0 1px 0 0 #0f172a,
+                0 3px 6px -2px rgba(15, 23, 42, 0.35);
+        }
+
+        /* Blue Primary 3D Button */
+        .btn-3d-blue {
+            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            color: #ffffff;
+            box-shadow:
+                0 4px 0 0 #1e3a8a,
+                0 8px 14px -4px rgba(29, 78, 216, 0.42),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .btn-3d-blue:hover { filter: brightness(1.07); }
+        .btn-3d-blue:active {
+            transform: translateY(3px);
+            box-shadow:
+                0 1px 0 0 #1e3a8a,
+                0 3px 6px -2px rgba(29, 78, 216, 0.38);
+        }
+
+        /* Emerald Success 3D Button */
+        .btn-3d-emerald {
+            background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+            color: #ffffff;
+            box-shadow:
+                0 4px 0 0 #064e3b,
+                0 8px 14px -4px rgba(4, 120, 87, 0.38),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .btn-3d-emerald:hover { filter: brightness(1.07); }
+        .btn-3d-emerald:active {
+            transform: translateY(3px);
+            box-shadow:
+                0 1px 0 0 #064e3b,
+                0 3px 6px -2px rgba(4, 120, 87, 0.34);
+        }
+
+        /* Red Danger 3D Button */
+        .btn-3d-red {
+            background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%);
+            color: #ffffff;
+            box-shadow:
+                0 4px 0 0 #881337,
+                0 8px 14px -4px rgba(190, 18, 60, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .btn-3d-red:hover { filter: brightness(1.07); }
+        .btn-3d-red:active {
+            transform: translateY(3px);
+            box-shadow:
+                0 1px 0 0 #881337,
+                0 3px 6px -2px rgba(190, 18, 60, 0.35);
+        }
+
+        /* Light / Silver 3D Button */
+        .btn-3d-light {
+            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            box-shadow:
+                0 3px 0 0 #94a3b8,
+                0 5px 10px -4px rgba(15, 23, 42, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 1);
+        }
+        .btn-3d-light:hover { filter: brightness(0.98); }
+        .btn-3d-light:active {
+            transform: translateY(2px);
+            box-shadow:
+                0 1px 0 0 #94a3b8,
+                0 2px 4px -2px rgba(15, 23, 42, 0.18);
+        }
+
+        /* Mini inline 3D quick buttons on each card */
+        .btn-3d-mini {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 0.45rem;
+            box-shadow:
+                0 2px 0 0 #94a3b8,
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            font-weight: 700;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, color 0.15s ease;
+        }
+        .btn-3d-mini:hover {
+            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-color: #1e40af;
+            box-shadow: 0 2px 0 0 #1e3a8a;
+        }
+        .btn-3d-mini:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 0 #1e3a8a;
+        }
+
+        /* 3D Recessed Dropdowns */
+        .select-3d {
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            border: 1px solid #cbd5e1;
+            box-shadow:
+                0 3px 0 0 #94a3b8,
+                inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            color: #0f172a;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        .select-3d:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2), 0 2px 0 0 #60a5fa;
+        }
+
+        /* 3D Toggle Pill */
+        .badge-3d-saved {
+            background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 1px solid #a7f3d0;
+            box-shadow: 0 2px 0 0 #6ee7b7, inset 0 1px 0 #ffffff;
+        }
+
+        /* =========================================================
+           3D MODAL & TOAST ANIMATIONS
+           ========================================================= */
+        .modal-3d {
+            background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow:
+                0 32px 64px -16px rgba(15, 23, 42, 0.45),
+                0 8px 0 0 #cbd5e1,
+                inset 0 2px 0 #ffffff;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* =========================================================
+           CLEAN PRINT / PDF STYLES
+           ========================================================= */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .card-3d-main,
+            .card-3d-section,
+            .card-3d-summary,
+            .card-3d-danger {
+                background: #ffffff !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                transform: none !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 12px !important;
+            }
+            .input-3d,
+            .input-3d-danger {
+                background: #ffffff !important;
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+                color: #000000 !important;
+                padding: 8px 10px !important;
+                resize: none !important;
+                overflow: visible !important;
+            }
+            .print-header {
+                border-bottom: 2px solid #0f172a !important;
+                padding-bottom: 10px !important;
+                margin-bottom: 16px !important;
+            }
+        }
+    </style>
+</head>
+<body class="pb-16">
+
+    <!-- =========================================================
+         3D GLASSMORPHIC TOOLBAR (NON-STICKY, SCROLLS WITH PAGE)
+         ========================================================= -->
+    <header class="relative z-40 px-3 sm:px-6 pt-3 pb-2 no-print">
+        <div class="max-w-5xl mx-auto toolbar-3d rounded-2xl p-3 sm:p-4 space-y-3">
+            
+            <!-- Row 1: Title, Draft Status, Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <!-- 3D App Icon Cube -->
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0"
+                         style="background: linear-gradient(145deg, #3b82f6, #1d4ed8); box-shadow: 0 4px 0 #1e3a8a, 0 8px 16px -4px rgba(29,78,216,0.45), inset 0 1px 0 rgba(255,255,255,0.4);">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-800 leading-tight">
+                            Property Valuation Observation Form
+                        </h1>
+                        <p class="text-[11px] font-medium text-slate-500">
+                            3D Tactile Workspace &bull; Auto-saves locally
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Save Badge + Copy + Print + Clear All -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="saveStatus" class="badge-3d-saved inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 px-3 py-1.5 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Draft Saved</span>
+                    </div>
+
+                    <button type="button" onclick="copyReport()" class="btn-3d btn-3d-emerald px-3 py-1.5 text-xs">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        Copy Report
+                    </button>
+
+                    <button type="button" onclick="window.print()" class="btn-3d btn-3d-blue px-3 py-1.5 text-xs">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 6 2 18 2 18 9"/>
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                            <rect x="6" y="14" width="12" height="8"/>
+                        </svg>
+                        Print / PDF
+                    </button>
+
+                    <button type="button" id="clearAllTopBtn" class="btn-3d btn-3d-red px-3.5 py-1.5 text-xs" title="Clear all boxes and saved draft">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                            <path d="M10 11v6"/>
+                            <path d="M14 11v6"/>
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                        </svg>
+                        Clear All
+                    </button>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent"></div>
+
+            <!-- Row 2: Font Controls, Case Conversion 3D Buttons, Apply to All Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                
+                <!-- Font Family & Size -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <label for="fontFamilySelect" class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Font</label>
+                        <select id="fontFamilySelect" onchange="updateTypography()" class="select-3d rounded-lg px-2.5 py-1.5 text-xs cursor-pointer">
+                            <option value="'Inter', sans-serif">Inter</option>
+                            <option value="'Roboto', sans-serif">Roboto</option>
+                            <option value="Georgia, serif">Georgia</option>
+                            <option value="'Times New Roman', serif">Times New Roman</option>
+                            <option value="'Courier New', monospace">Courier New</option>
+                            <option value="Arial, sans-serif">Arial</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <label for="fontSizeSelect" class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Size</label>
+                        <select id="fontSizeSelect" onchange="updateTypography()" class="select-3d rounded-lg px-2.5 py-1.5 text-xs cursor-pointer">
+                            <option value="13px">13px</option>
+                            <option value="14px">14px</option>
+                            <option value="15px" selected>15px</option>
+                            <option value="16px">16px</option>
+                            <option value="18px">18px</option>
+                            <option value="20px">20px</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Text Case 3D Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="applyCase('upper')" class="btn-3d btn-3d-dark px-3 py-1.5 text-xs">
+                        ALL CAPS
+                    </button>
+                    <button type="button" onclick="applyCase('pro')" class="btn-3d btn-3d-blue px-3 py-1.5 text-xs">
+                        Pro
+                    </button>
+                    <button type="button" onclick="applyCase('title')" class="btn-3d btn-3d-light px-3 py-1.5 text-xs">
+                        Title Case
+                    </button>
+                    <button type="button" onclick="applyCase('lower')" class="btn-3d btn-3d-light px-3 py-1.5 text-xs">
+                        lowercase
+                    </button>
+
+                    <!-- Apply to All Toggle -->
+                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 shadow-inner cursor-pointer select-none ml-1">
+                        <input type="checkbox" id="applyAllToggle" class="w-4 h-4 accent-blue-600 rounded cursor-pointer">
+                        <span class="text-xs font-bold text-slate-700">Apply to All</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Active Target Indicator -->
+            <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 px-0.5">
+                <div id="activeTargetLabel">
+                    Target field: <span class="font-bold text-blue-700">Click any box to select</span>
+                </div>
+                <div class="hidden sm:block">
+                    Tip: Use <span class="font-bold text-slate-700">AA</span> / <span class="font-bold text-blue-700">Pro</span> on each card for instant formatting
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         MAIN 3D FLOATING FORM CONTAINER
+         ========================================================= -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-6 mt-5">
+        <form id="valuationForm" class="card-3d-main rounded-3xl p-5 sm:p-8 space-y-6">
+
+            <!-- Print-only Header -->
+            <div class="hidden print:block print-header">
+                <h1 class="text-2xl font-extrabold uppercase tracking-wide text-slate-900">Property Valuation Observation Report</h1>
+                <p class="text-xs text-slate-600 mt-1" id="printDateLine"></p>
+            </div>
+
+            <!-- Row: 1. LAT LONG & 2. CASE NAME -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                
+                <!-- 1. LAT LONG -->
+                <div class="card-3d-section rounded-2xl p-4 sm:p-5" data-card="latLong">
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="latLong" class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold shadow-sm">1</span>
+                            LAT LONG
+                        </label>
+                        <div class="flex gap-1.5 no-print">
+                            <button type="button" onclick="transformSingle('latLong', 'upper')" class="btn-3d-mini" title="ALL CAPS">AA</button>
+                            <button type="button" onclick="transformSingle('latLong', 'pro')" class="btn-3d-mini" title="Professional text formatting">Pro</button>
+                        <button type="button" onclick="copyField('latLong')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy latLong field">Copy</button></div>
+                    </div>
+                    <input type="text" id="latLong" data-label="LAT LONG" placeholder="e.g., 22.5726° N, 88.3639° E"
+                        class="dynamic-field input-3d w-full min-h-[54px] rounded-xl px-4 py-3.5 placeholder:text-slate-400">
+                </div>
+
+                <!-- 2. CASE NAME -->
+                <div class="card-3d-section rounded-2xl p-4 sm:p-5" data-card="caseName">
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="caseName" class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                            <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold shadow-sm">2</span>
+                            CASE NAME
+                        </label>
+                        <div class="flex gap-1.5 no-print">
+                            <button type="button" onclick="transformSingle('caseName', 'upper')" class="btn-3d-mini" title="ALL CAPS">AA</button>
+                            <button type="button" onclick="transformSingle('caseName', 'pro')" class="btn-3d-mini" title="Professional text formatting">Pro</button>
+                        <button type="button" onclick="copyField('caseName')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy caseName field">Copy</button></div>
+                    </div>
+                    <input type="text" id="caseName" data-label="CASE NAME" placeholder="Enter applicant / case name"
+                        class="dynamic-field input-3d w-full min-h-[54px] rounded-xl px-4 py-3.5 placeholder:text-slate-400">
+                </div>
+            </div>
+
+            <!-- 3. DOCUMENTS RECEIVED -->
+            <div class="card-3d-section rounded-2xl p-4 sm:p-5" data-card="documentsReceived">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="documentsReceived" class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold shadow-sm">3</span>
+                        DOCUMENTS RECEIVED
+                    </label>
+                    <div class="flex gap-1.5 no-print">
+                        <button type="button" onclick="transformSingle('documentsReceived', 'upper')" class="btn-3d-mini" title="ALL CAPS">AA</button>
+                        <button type="button" onclick="transformSingle('documentsReceived', 'pro')" class="btn-3d-mini" title="Professional text formatting">Pro</button>
+                    <button type="button" onclick="copyField('documentsReceived')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy documentsReceived field">Copy</button></div>
+                </div>
+                <textarea id="documentsReceived" data-label="DOCUMENTS RECEIVED" rows="4"
+                    placeholder="e.g., Sale Deed, Porcha, Khajna Receipt, Mutation Certificate..."
+                    class="dynamic-field auto-resize input-3d w-full min-h-[125px] rounded-xl px-4 py-3.5 placeholder:text-slate-400 resize-y"></textarea>
+            </div>
+
+            <!-- 4. ADDRESS AS PER DEED -->
+            <div class="card-3d-section rounded-2xl p-4 sm:p-5" data-card="addressDeed">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="addressDeed" class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold shadow-sm">4</span>
+                        ADDRESS AS PER DEED
+                    </label>
+                    <div class="flex gap-1.5 no-print">
+                        <button type="button" onclick="transformSingle('addressDeed', 'upper')" class="btn-3d-mini" title="ALL CAPS">AA</button>
+                        <button type="button" onclick="transformSingle('addressDeed', 'pro')" class="btn-3d-mini" title="Professional text formatting">Pro</button>
+                    <button type="button" onclick="copyField('addressDeed')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy addressDeed field">Copy</button></div>
+                </div>
+                <textarea id="addressDeed" data-label="ADDRESS AS PER DEED" rows="4"
+                    placeholder="Enter complete address as mentioned in the Deed (Mouza, J.L. No., Dag No., Khatian No., P.S., Dist., PIN)"
+                    class="dynamic-field auto-resize input-3d w-full min-h-[135px] rounded-xl px-4 py-3.5 placeholder:text-slate-400 resize-y"></textarea>
+            </div>
+
+            <!-- 4A. AS PER DEED BOUNDARIES -->
+            <div class="card-3d-section rounded-2xl p-4 sm:p-5" data-card="deedBoundaryNorth">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold shadow-sm">4A</span>
+                        AS PER DEED BOUNDARIES
+                    </label>
+                    <div class="flex flex-wrap items-center gap-1.5 no-print">
+                        <button type="button" onclick="transformDeedBoundaries('upper')" class="btn-3d-mini" title="Apply ALL CAPS to North, South, East and West">AA</button>
+                        <button type="button" onclick="transformDeedBoundaries('pro')" class="btn-3d-mini" title="Apply Professional formatting to North, South, East and West">Pro</button>
+                    </div>
+                    <button type="button" onclick="copyDeedBoundaries()" class="btn-3d btn-3d-emerald px-3 py-1.5 text-xs no-print" title="Copy all four deed boundaries">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+                        </svg>
+                        Copy to Clipboard
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="deedBoundaryNorth" class="block text-xs font-bold text-slate-700">NORTH</label>
+                            <button type="button" onclick="copyField('deedBoundaryNorth')" class="btn-3d-mini no-print" title="Copy North boundary">Copy</button>
+                        </div>
+                        <textarea id="deedBoundaryNorth" data-label="North Boundary as per Deed" rows="2" placeholder="Enter North boundary" class="dynamic-field auto-resize input-3d w-full min-h-[76px] rounded-xl px-3 py-2.5 placeholder:text-slate-400 resize-y"></textarea>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="deedBoundarySouth" class="block text-xs font-bold text-slate-700">SOUTH</label>
+                            <button type="button" onclick="copyField('deedBoundarySouth')" class="btn-3d-mini no-print" title="Copy South boundary">Copy</button>
+                        </div>
+                        <textarea id="deedBoundarySouth" data-label="South Boundary as per Deed" rows="2" placeholder="Enter South boundary" class="dynamic-field auto-resize input-3d w-full min-h-[76px] rounded-xl px-3 py-2.5 placeholder:text-slate-400 resize-y"></textarea>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="deedBoundaryEast" class="block text-xs font-bold text-slate-700">EAST</label>
+                            <button type="button" onclick="copyField('deedBoundaryEast')" class="btn-3d-mini no-print" title="Copy East boundary">Copy</button>
+                        </div>
+                        <textarea id="deedBoundaryEast" data-label="East Boundary as per Deed" rows="2" placeholder="Enter East boundary" class="dynamic-field auto-resize input-3d w-full min-h-[76px] rounded-xl px-3 py-2.5 placeholder:text-slate-400 resize-y"></textarea>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="deedBoundaryWest" class="block text-xs font-bold text-slate-700">WEST</label>
+                            <button type="button" onclick="copyField('deedBoundaryWest')" class="btn-3d-mini no-print" title="Copy West boundary">Copy</button>
+                        </div>
+                        <textarea id="deedBoundaryWest" data-label="West Boundary as per Deed" rows="2" placeholder="Enter West boundary" class="dynamic-field auto-resize input-3d w-full min-h-[76px] rounded-xl px-3 py-2.5 placeholder:text-slate-400 resize-y"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. DETAILS SUMMARY (3D Sub-Card) -->
+            <div class="card-3d-summary rounded-2xl p-4 sm:p-6">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-700 text-white text-xs font-extrabold shadow-md">5</span>
+                    <h2 class="text-sm font-extrabold uppercase tracking-wider text-blue-950">DETAILS SUMMARY</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Site Land Area -->
+                    <div class="card-3d-section rounded-xl p-4" data-card="areaSite">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="areaSite" class="text-xs font-bold text-slate-700">Site Land Area</label>
+                            <div class="flex gap-1.5 no-print">
+                                <button type="button" onclick="openCalculator('areaSite')" class="btn-3d-mini inline-flex items-center gap-1" title="Open Calculator">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="4" y="2" width="16" height="20" rx="2"/>
+                                        <line x1="8" y1="6" x2="16" y2="6"/>
+                                        <line x1="16" y1="14" x2="16" y2="18"/>
+                                        <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>
+                                    </svg>
+                                    <span>Calc</span>
+                                </button>
+                                <button type="button" onclick="transformSingle('areaSite', 'upper')" class="btn-3d-mini">AA</button>
+                                <button type="button" onclick="transformSingle('areaSite', 'pro')" class="btn-3d-mini">Pro</button>
+                            <button type="button" onclick="copyField('areaSite')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy areaSite field">Copy</button></div>
+                        </div>
+                        <input type="text" id="areaSite" data-label="Site Land Area" placeholder="e.g., 4.50 Dec / 2 Katha 10 Chittak"
+                            class="dynamic-field input-3d w-full min-h-[52px] rounded-lg px-4 py-3 placeholder:text-slate-400">
+                    </div>
+
+                    <!-- Deed Land Area -->
+                    <div class="card-3d-section rounded-xl p-4" data-card="areaDeed">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="areaDeed" class="text-xs font-bold text-slate-700">Deed Land Area</label>
+                            <div class="flex gap-1.5 no-print">
+                                <button type="button" onclick="openCalculator('areaDeed')" class="btn-3d-mini inline-flex items-center gap-1" title="Open Calculator">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="4" y="2" width="16" height="20" rx="2"/>
+                                        <line x1="8" y1="6" x2="16" y2="6"/>
+                                        <line x1="16" y1="14" x2="16" y2="18"/>
+                                        <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>
+                                    </svg>
+                                    <span>Calc</span>
+                                </button>
+                                <button type="button" onclick="transformSingle('areaDeed', 'upper')" class="btn-3d-mini">AA</button>
+                                <button type="button" onclick="transformSingle('areaDeed', 'pro')" class="btn-3d-mini">Pro</button>
+                            <button type="button" onclick="copyField('areaDeed')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy areaDeed field">Copy</button></div>
+                        </div>
+                        <input type="text" id="areaDeed" data-label="Deed Land Area" placeholder="e.g., 4.50 Dec"
+                            class="dynamic-field input-3d w-full min-h-[52px] rounded-lg px-4 py-3 placeholder:text-slate-400">
+                    </div>
+
+                    <!-- Porcha Land Area -->
+                    <div class="card-3d-section rounded-xl p-4" data-card="areaPorcha">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="areaPorcha" class="text-xs font-bold text-slate-700">Porcha Land Area</label>
+                            <div class="flex gap-1.5 no-print">
+                                <button type="button" onclick="openCalculator('areaPorcha')" class="btn-3d-mini inline-flex items-center gap-1" title="Open Calculator">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="4" y="2" width="16" height="20" rx="2"/>
+                                        <line x1="8" y1="6" x2="16" y2="6"/>
+                                        <line x1="16" y1="14" x2="16" y2="18"/>
+                                        <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>
+                                    </svg>
+                                    <span>Calc</span>
+                                </button>
+                                <button type="button" onclick="transformSingle('areaPorcha', 'upper')" class="btn-3d-mini">AA</button>
+                                <button type="button" onclick="transformSingle('areaPorcha', 'pro')" class="btn-3d-mini">Pro</button>
+                            <button type="button" onclick="copyField('areaPorcha')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy areaPorcha field">Copy</button></div>
+                        </div>
+                        <input type="text" id="areaPorcha" data-label="Porcha Land Area" placeholder="e.g., 4.50 Dec"
+                            class="dynamic-field input-3d w-full min-h-[52px] rounded-lg px-4 py-3 placeholder:text-slate-400">
+                    </div>
+
+                    <!-- Conversion Land Area -->
+                    <div class="card-3d-section rounded-xl p-4" data-card="areaConversion">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="areaConversion" class="text-xs font-bold text-slate-700">Conversion Land Area</label>
+                            <div class="flex gap-1.5 no-print">
+                                <button type="button" onclick="openCalculator('areaConversion')" class="btn-3d-mini inline-flex items-center gap-1" title="Open Calculator">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="4" y="2" width="16" height="20" rx="2"/>
+                                        <line x1="8" y1="6" x2="16" y2="6"/>
+                                        <line x1="16" y1="14" x2="16" y2="18"/>
+                                        <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>
+                                    </svg>
+                                    <span>Calc</span>
+                                </button>
+                                <button type="button" onclick="transformSingle('areaConversion', 'upper')" class="btn-3d-mini">AA</button>
+                                <button type="button" onclick="transformSingle('areaConversion', 'pro')" class="btn-3d-mini">Pro</button>
+                            <button type="button" onclick="copyField('areaConversion')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy areaConversion field">Copy</button></div>
+                        </div>
+                        <input type="text" id="areaConversion" data-label="Conversion Land Area" placeholder="e.g., 4.50 Dec"
+                            class="dynamic-field input-3d w-full min-h-[52px] rounded-lg px-4 py-3 placeholder:text-slate-400">
+                    </div>
+
+                    <!-- Mutation Land Area -->
+                    <!-- Mutation Land Area -->
+                    <div class="card-3d-section rounded-xl p-4" data-card="areaMutation">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="areaMutation" class="text-xs font-bold text-slate-700">Mutation Land Area</label>
+                            <div class="flex gap-1.5 no-print">
+                                <button type="button" onclick="openCalculator('areaMutation')" class="btn-3d-mini inline-flex items-center gap-1" title="Open Calculator">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="4" y="2" width="16" height="20" rx="2"/>
+                                        <line x1="8" y1="6" x2="16" y2="6"/>
+                                        <line x1="16" y1="14" x2="16" y2="18"/>
+                                        <path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>
+                                    </svg>
+                                    <span>Calc</span>
+                                </button>
+                                <button type="button" onclick="transformSingle('areaMutation', 'upper')" class="btn-3d-mini">AA</button>
+                                <button type="button" onclick="transformSingle('areaMutation', 'pro')" class="btn-3d-mini">Pro</button>
+                            <button type="button" onclick="copyField('areaMutation')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy areaMutation field">Copy</button></div>
+                        </div>
+                        <input type="text" id="areaMutation" data-label="Mutation Land Area" placeholder="e.g., 4.50 Dec"
+                            class="dynamic-field input-3d w-full min-h-[52px] rounded-lg px-4 py-3 placeholder:text-slate-400">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. OBSERVATION REMARKS -->
+            <div class="card-3d-section rounded-2xl p-4 sm:p-5" data-card="observationRemarks">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="observationRemarks" class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-blue-600 text-white text-[10px] font-extrabold shadow-sm">6</span>
+                        OBSERVATION REMARKS
+                    </label>
+                    <div class="flex gap-1.5 no-print">
+                        <button type="button" onclick="transformSingle('observationRemarks', 'upper')" class="btn-3d-mini" title="ALL CAPS">AA</button>
+                        <button type="button" onclick="transformSingle('observationRemarks', 'pro')" class="btn-3d-mini" title="Professional text formatting">Pro</button>
+                    <button type="button" onclick="copyField('observationRemarks')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy observationRemarks field">Copy</button></div>
+                </div>
+                <textarea id="observationRemarks" data-label="OBSERVATION REMARKS" rows="7"
+                    placeholder="Write detailed site visit observations, boundaries, road width, construction status, occupancy, etc."
+                    class="dynamic-field auto-resize input-3d w-full min-h-[190px] rounded-xl px-4 py-3.5 placeholder:text-slate-400 resize-y"></textarea>
+            </div>
+
+            <!-- 7. NEGATIVE REMARKS -->
+            <div class="card-3d-danger rounded-2xl p-4 sm:p-5" data-card="negativeRemarks">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="negativeRemarks" class="text-xs font-extrabold uppercase tracking-wider text-rose-900 flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold shadow-sm">7</span>
+                        NEGATIVE REMARKS
+                    </label>
+                    <div class="flex gap-1.5 no-print">
+                        <button type="button" onclick="transformSingle('negativeRemarks', 'upper')" class="btn-3d-mini" title="ALL CAPS">AA</button>
+                        <button type="button" onclick="transformSingle('negativeRemarks', 'pro')" class="btn-3d-mini" title="Professional text formatting">Pro</button>
+                    <button type="button" onclick="copyField('negativeRemarks')" class="btn-3d-mini inline-flex items-center gap-1" title="Copy complete field output" aria-label="Copy negativeRemarks field">Copy</button></div>
+                </div>
+                <textarea id="negativeRemarks" data-label="NEGATIVE REMARKS" rows="6"
+                    placeholder="Note any discrepancies, legal issues, setback deviations, encroachment, or NIL if none."
+                    class="dynamic-field auto-resize input-3d input-3d-danger w-full min-h-[160px] rounded-xl px-4 py-3.5 placeholder:text-slate-400 resize-y"></textarea>
+            </div>
+
+            <!-- Bottom 3D Action Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 no-print">
+                <button type="button" id="clearAllBottomBtn" class="btn-3d btn-3d-red px-5 py-2.5 text-sm">
+                    Clear All Fields
+                </button>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="button" onclick="copyReport()" class="btn-3d btn-3d-emerald px-5 py-2.5 text-sm">
+                        Copy Formatted Report
+                    </button>
+                    <button type="button" onclick="window.print()" class="btn-3d btn-3d-blue px-5 py-2.5 text-sm">
+                        Print / Save PDF
+                    </button>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <!-- =========================================================
+         REPLACED LAND + NORMAL CALCULATOR (DETAILS SUMMARY ONLY)
+         ========================================================= -->
+    <div id="calcModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-3 no-print">
+        <div class="modal-3d rounded-3xl max-w-md w-full p-4 sm:p-5 animate-pop max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="min-w-0">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Calculator</h3>
+                    <p id="calcTargetTitle" class="text-sm font-extrabold text-slate-800 truncate">Site Land Area</p>
+                </div>
+                <button type="button" onclick="closeCalculator()" class="btn-3d btn-3d-light w-8 h-8 rounded-lg text-sm font-extrabold" title="Close">&times;</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mb-4">
+                <button type="button" id="landTabBtn" onclick="switchCalcTab('land')" class="btn-3d btn-3d-blue py-2.5 text-xs">Land Calculator</button>
+                <button type="button" id="normalTabBtn" onclick="switchCalcTab('normal')" class="btn-3d btn-3d-light py-2.5 text-xs">Normal Calculator</button>
+            </div>
+
+            <section id="landCalcPanel">
+                <h4 class="text-sm font-extrabold text-slate-700 mb-2">Land Measurement</h4>
+                <div class="grid grid-cols-2 gap-2 mb-3">
+                    <button type="button" data-land-mode="acre" onclick="setLandMode('acre')" class="land-mode-btn btn-3d btn-3d-blue py-2 text-xs">1. Acre</button>
+                    <button type="button" data-land-mode="decimal" onclick="setLandMode('decimal')" class="land-mode-btn btn-3d btn-3d-light py-2 text-xs">2. Decimal</button>
+                    <button type="button" data-land-mode="satak" onclick="setLandMode('satak')" class="land-mode-btn btn-3d btn-3d-light py-2 text-xs">3. Satak</button>
+                    <button type="button" data-land-mode="mixed" onclick="setLandMode('mixed')" class="land-mode-btn btn-3d btn-3d-light py-2 text-xs">4. Katha + Chatak</button>
+                </div>
+                <div id="landSingleInput">
+                    <label id="landInputLabel" for="landAmount" class="block text-xs font-bold text-slate-600 mb-1">Enter Acre</label>
+                    <input id="landAmount" type="text" inputmode="decimal" placeholder="Example: 0.0250" class="input-3d w-full rounded-xl px-3 py-3 text-lg text-right" autocomplete="off">
+                </div>
+                <div id="landMixedInput" class="hidden grid grid-cols-1 gap-2">
+                    <div><label for="landKatha" class="block text-xs font-bold text-slate-600 mb-1">Katha</label><input id="landKatha" type="text" inputmode="decimal" placeholder="Example: 1" class="input-3d w-full rounded-xl px-3 py-2"></div>
+                    <div><label for="landChatak" class="block text-xs font-bold text-slate-600 mb-1">Chatak</label><input id="landChatak" type="text" inputmode="decimal" placeholder="Example: 4" class="input-3d w-full rounded-xl px-3 py-2"></div>
+                    <div><label for="landExtraSqft" class="block text-xs font-bold text-slate-600 mb-1">Additional Square Feet</label><input id="landExtraSqft" type="text" inputmode="decimal" placeholder="Example: 35" class="input-3d w-full rounded-xl px-3 py-2"></div>
+                </div>
+                <button type="button" onclick="calculateLandConversion()" class="btn-3d btn-3d-blue w-full py-3 mt-3 text-sm">Calculate</button>
+                <div id="landCalcError" class="text-xs text-rose-600 mt-2"></div>
+                <div id="landCalcResult" class="hidden bg-blue-50 border border-blue-100 rounded-xl p-3 mt-3">
+                    <h4 class="font-extrabold text-sm text-slate-800 mb-2">Calculation Output</h4>
+                    <div id="landCalcOutput" class="space-y-1.5 text-xs"></div>
+                    <p class="text-[10px] text-slate-500 mt-2">West Bengal standard: 1 Acre = 100 Decimal = 43,560 Sq.ft.; 1 Katha = 16 Chatak = 720 Sq.ft.</p>
+                </div>
+                <button type="button" onclick="clearLandCalculator()" class="btn-3d btn-3d-light w-full py-2.5 mt-2 text-xs">Clear</button>
+            </section>
+
+            <section id="normalCalcPanel" class="hidden">
+                <h4 class="text-sm font-extrabold text-slate-700 mb-2">Normal Calculator</h4>
+                <div class="input-3d rounded-2xl p-3 mb-3 text-right">
+                    <div id="normalCalcHistory" class="text-xs text-slate-400 min-h-4 break-all"></div>
+                    <div id="normalCalcScreen" class="text-3xl font-extrabold text-slate-800 break-all">0</div>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button type="button" onclick="normalClear()" class="btn-3d btn-3d-red py-3 text-sm">AC</button>
+                    <button type="button" onclick="normalBackspace()" class="btn-3d btn-3d-light py-3 text-sm">⌫</button>
+                    <button type="button" onclick="normalPercent()" class="btn-3d btn-3d-light py-3 text-sm">%</button>
+                    <button type="button" onclick="normalOperator('/')" class="btn-3d btn-3d-dark py-3 text-sm">÷</button>
+                    <button type="button" onclick="normalDigit('7')" class="btn-3d btn-3d-light py-3 text-sm">7</button>
+                    <button type="button" onclick="normalDigit('8')" class="btn-3d btn-3d-light py-3 text-sm">8</button>
+                    <button type="button" onclick="normalDigit('9')" class="btn-3d btn-3d-light py-3 text-sm">9</button>
+                    <button type="button" onclick="normalOperator('*')" class="btn-3d btn-3d-dark py-3 text-sm">×</button>
+                    <button type="button" onclick="normalDigit('4')" class="btn-3d btn-3d-light py-3 text-sm">4</button>
+                    <button type="button" onclick="normalDigit('5')" class="btn-3d btn-3d-light py-3 text-sm">5</button>
+                    <button type="button" onclick="normalDigit('6')" class="btn-3d btn-3d-light py-3 text-sm">6</button>
+                    <button type="button" onclick="normalOperator('-')" class="btn-3d btn-3d-dark py-3 text-sm">−</button>
+                    <button type="button" onclick="normalDigit('1')" class="btn-3d btn-3d-light py-3 text-sm">1</button>
+                    <button type="button" onclick="normalDigit('2')" class="btn-3d btn-3d-light py-3 text-sm">2</button>
+                    <button type="button" onclick="normalDigit('3')" class="btn-3d btn-3d-light py-3 text-sm">3</button>
+                    <button type="button" onclick="normalOperator('+')" class="btn-3d btn-3d-dark py-3 text-sm">+</button>
+                    <button type="button" onclick="normalSign()" class="btn-3d btn-3d-light py-3 text-sm">±</button>
+                    <button type="button" onclick="normalDigit('0')" class="btn-3d btn-3d-light py-3 text-sm">0</button>
+                    <button type="button" onclick="normalDigit('.')" class="btn-3d btn-3d-light py-3 text-sm">.</button>
+                    <button type="button" onclick="normalEquals()" class="btn-3d btn-3d-blue py-3 text-sm">=</button>
+                </div>
+                <button type="button" onclick="normalClear()" class="btn-3d btn-3d-light w-full py-2.5 mt-2 text-xs">Clear Calculator</button>
+            </section>
+
+            <div class="flex items-center gap-2.5 mt-4">
+                <button type="button" onclick="closeCalculator()" class="btn-3d btn-3d-light px-4 py-2.5 text-xs flex-1">Cancel</button>
+                <button type="button" onclick="insertCalcResult()" class="btn-3d btn-3d-emerald px-4 py-2.5 text-xs flex-[2]">Insert into Field</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         3D CLEAR ALL CONFIRMATION MODAL
+         ========================================================= -->
+    <div id="clearModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
+        <div class="modal-3d rounded-3xl max-w-sm w-full p-6 text-center animate-pop">
+            <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center text-white"
+                 style="background: linear-gradient(145deg, #f43f5e, #be123c); box-shadow: 0 4px 0 #881337, inset 0 1px 0 rgba(255,255,255,0.35);">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                    <path d="M10 11v6"/>
+                    <path d="M14 11v6"/>
+                </svg>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-800">Clear All Fields?</h3>
+            <p class="text-xs text-slate-500 mt-1.5 mb-5">
+                This will erase all entered data and remove the saved draft from your browser.
+            </p>
+            <div class="flex items-center gap-2.5">
+                <button type="button" id="cancelClearBtn" class="btn-3d btn-3d-light px-4 py-2.5 text-xs flex-1">
+                    Cancel
+                </button>
+                <button type="button" id="confirmClearBtn" class="btn-3d btn-3d-red px-4 py-2.5 text-xs flex-1">
+                    Yes, Clear All
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         TOAST NOTIFICATION
+         ========================================================= -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden no-print">
+        <div class="px-5 py-3 rounded-2xl text-sm font-bold text-white flex items-center gap-2.5 animate-pop"
+             style="background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); box-shadow: 0 5px 0 #020617, 0 16px 28px -8px rgba(15,23,42,0.5);">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="toastMessage">Done!</span>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT LOGIC
+         ========================================================= -->
+    <script>
+        const STORAGE_KEY = 'property_valuation_3d_draft_v1';
+        const FIELD_IDS = [
+            'latLong',
+            'caseName',
+            'documentsReceived',
+            'addressDeed',
+            'deedBoundaryNorth',
+            'deedBoundarySouth',
+            'deedBoundaryEast',
+            'deedBoundaryWest',
+            'areaSite',
+            'areaDeed',
+            'areaPorcha',
+            'areaConversion',
+            'areaMutation',
+            'observationRemarks',
+            'negativeRemarks'
+        ];
+
+        let activeFieldId = null;
+        let saveTimer = null;
+        let toastTimer = null;
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDraft();
+            setupFieldListeners();
+            setupIndividualClearButtons();
+            setupClearAllHandlers();
+            updatePrintDate();
+            document.querySelectorAll('.auto-resize').forEach(autoResize);
+        });
+
+        // Add a separate red Clear button beside Copy for every individual field.
+        function setupIndividualClearButtons() {
+            FIELD_IDS.forEach(id => {
+                const copyButton = document.querySelector(`button[onclick=\"copyField('${id}')\"]`);
+                if (!copyButton || copyButton.parentElement.querySelector(`[data-clear-field=\"${id}\"]`)) return;
+
+                const clearButton = document.createElement('button');
+                clearButton.type = 'button';
+                clearButton.className = 'btn-3d btn-3d-red px-2 py-1 text-[10px] no-print';
+                clearButton.textContent = 'Clear';
+                clearButton.title = 'Clear only this field';
+                clearButton.setAttribute('data-clear-field', id);
+                clearButton.addEventListener('click', () => clearIndividualField(id));
+                copyButton.insertAdjacentElement('afterend', clearButton);
+            });
+        }
+
+        // Reliable Clear All bindings via direct DOM element IDs
+        function setupClearAllHandlers() {
+            const topBtn = document.getElementById('clearAllTopBtn');
+            const bottomBtn = document.getElementById('clearAllBottomBtn');
+            const cancelBtn = document.getElementById('cancelClearBtn');
+            const confirmBtn = document.getElementById('confirmClearBtn');
+            const modal = document.getElementById('clearModal');
+
+            if (topBtn) topBtn.addEventListener('click', openClearModal);
+            if (bottomBtn) bottomBtn.addEventListener('click', openClearModal);
+            if (cancelBtn) cancelBtn.addEventListener('click', closeClearModal);
+            if (confirmBtn) confirmBtn.addEventListener('click', confirmClearAll);
+
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) closeClearModal();
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    closeClearModal();
+                }
+            });
+        }
+
+        // Update date line for print view
+        function updatePrintDate() {
+            const el = document.getElementById('printDateLine');
+            if (el) {
+                el.textContent = 'Generated on: ' + new Date().toLocaleString();
+            }
+        }
+
+        // Attach focus, input, and auto-resize listeners to all fields
+        function setupFieldListeners() {
+            FIELD_IDS.forEach(id => {
+                const field = document.getElementById(id);
+                if (!field) return;
+
+                field.addEventListener('focus', () => {
+                    setActiveField(id);
+                });
+
+                field.addEventListener('input', () => {
+                    if (field.classList.contains('auto-resize')) {
+                        autoResize(field);
+                    }
+                    scheduleSave();
+                });
+            });
+        }
+
+        // Highlight active card & update toolbar target label
+        function setActiveField(id) {
+            activeFieldId = id;
+            document.querySelectorAll('[data-card]').forEach(card => {
+                card.classList.remove('active-card');
+            });
+            const card = document.querySelector(`[data-card="${id}"]`);
+            if (card) card.classList.add('active-card');
+
+            const field = document.getElementById(id);
+            const label = field ? field.getAttribute('data-label') : id;
+            const targetEl = document.getElementById('activeTargetLabel');
+            if (targetEl) {
+                targetEl.innerHTML = `Target field: <span class="font-bold text-blue-700">${label}</span>`;
+            }
+        }
+
+        // Auto-expand textarea height
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            const minHeights = {
+                documentsReceived: 125,
+                addressDeed: 135,
+                deedBoundaryNorth: 76,
+                deedBoundarySouth: 76,
+                deedBoundaryEast: 76,
+                deedBoundaryWest: 76,
+                observationRemarks: 190,
+                negativeRemarks: 160
+            };
+            const minH = minHeights[textarea.id] || 120;
+            textarea.style.height = Math.max(textarea.scrollHeight, minH) + 'px';
+        }
+
+        // Update font family and font size CSS variables dynamically
+        function updateTypography() {
+            const font = document.getElementById('fontFamilySelect').value;
+            const size = document.getElementById('fontSizeSelect').value;
+            document.documentElement.style.setProperty('--field-font', font);
+            document.documentElement.style.setProperty('--field-size', size);
+            document.querySelectorAll('.auto-resize').forEach(autoResize);
+            scheduleSave();
+        }
+
+        // Text case conversion helper
+        function convertText(text, mode) {
+            if (!text) return text;
+            switch (mode) {
+                case 'upper':
+                    return text.toUpperCase();
+                case 'lower':
+                    return text.toLowerCase();
+                case 'title':
+                    return text.toLowerCase().replace(/\b\w/g, char => char.toUpperCase());
+                case 'pro': {
+                    // Professional Title Case: capitalize normal words. Keep the listed
+                    // small words lowercase, except 'the' at the beginning of a line,
+                    // where it must be written as 'The'. Preserve spacing and line breaks.
+                    const smallWords = new Set([
+                        'is', 'of', 'the', 'or', 'as', 'from', 'in', 'more',
+                        'and', 'a', 'out', 'not', 'with', 'for', 'any',
+                        'favour', 'name', 'mentioned'
+                    ]);
+                    const normalized = text.toLowerCase();
+                    return normalized.replace(/[\p{L}]+(?:['’][\p{L}]+)?/gu, (word, offset, wholeText) => {
+                        const lower = word.toLowerCase();
+                        if (lower === 'the') {
+                            const lineStart = wholeText.lastIndexOf('\n', offset - 1) + 1;
+                            const beforeOnLine = wholeText.slice(lineStart, offset);
+                            return beforeOnLine.trim() === '' ? 'The' : 'the';
+                        }
+                        if (smallWords.has(lower)) return lower;
+                        // Capitalize each part of hyphenated terms without changing the hyphen.
+                        return lower.replace(/(^|[-–—])([\p{L}])/gu,
+                            (match, separator, firstLetter) => separator + firstLetter.toUpperCase());
+                    });
+                }
+                default:
+                    return text;
+            }
+        }
+
+        // Apply case from top toolbar buttons
+        function applyCase(mode) {
+            const applyAll = document.getElementById('applyAllToggle').checked;
+
+            if (applyAll) {
+                FIELD_IDS.forEach(id => {
+                    const field = document.getElementById(id);
+                    if (field && field.value) {
+                        field.value = convertText(field.value, mode);
+                        if (field.classList.contains('auto-resize')) autoResize(field);
+                    }
+                });
+                scheduleSave();
+                showToast(`All fields converted to ${modeLabel(mode)}`);
+                return;
+            }
+
+            if (!activeFieldId) {
+                showToast('Please click inside a box first (or check Apply to All)');
+                return;
+            }
+
+            transformSingle(activeFieldId, mode);
+        }
+
+        // Transform a single specific field
+        function transformSingle(id, mode) {
+            const field = document.getElementById(id);
+            if (!field) return;
+            setActiveField(id);
+            field.value = convertText(field.value, mode);
+            if (field.classList.contains('auto-resize')) autoResize(field);
+            scheduleSave();
+            showToast(`${field.getAttribute('data-label')} → ${modeLabel(mode)}`);
+        }
+
+        function modeLabel(mode) {
+            const map = {
+                upper: 'ALL CAPS',
+                pro: 'Professional formatting',
+                title: 'Title Case',
+                lower: 'lowercase'
+            };
+            return map[mode] || mode;
+        }
+
+        // Auto-save to localStorage
+        function scheduleSave() {
+            const statusEl = document.getElementById('saveStatus');
+            if (statusEl) {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Saving...</span>`;
+            }
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(saveDraft, 250);
+        }
+
+        function saveDraft() {
+            try {
+                const data = {
+                    fields: {},
+                    fontFamily: document.getElementById('fontFamilySelect').value,
+                    fontSize: document.getElementById('fontSizeSelect').value
+                };
+                FIELD_IDS.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) data.fields[id] = el.value;
+                });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                const statusEl = document.getElementById('saveStatus');
+                if (statusEl) {
+                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Draft Saved</span>`;
+                }
+            } catch (e) {
+                console.error('Could not save draft:', e);
+            }
+        }
+
+        // Load draft from localStorage
+        function loadDraft() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+
+                if (data.fontFamily) {
+                    document.getElementById('fontFamilySelect').value = data.fontFamily;
+                    document.documentElement.style.setProperty('--field-font', data.fontFamily);
+                }
+                if (data.fontSize) {
+                    document.getElementById('fontSizeSelect').value = data.fontSize;
+                    document.documentElement.style.setProperty('--field-size', data.fontSize);
+                }
+                if (data.fields) {
+                    // Keep existing drafts compatible after renaming Khajna to Conversion.
+                    if (typeof data.fields.areaConversion !== 'string' && typeof data.fields.areaKhajna === 'string') {
+                        data.fields.areaConversion = data.fields.areaKhajna;
+                    }
+                    FIELD_IDS.forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el && typeof data.fields[id] === 'string') {
+                            el.value = data.fields[id];
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error('Could not load draft:', e);
+            }
+        }
+
+        // 3D Clear Modal controls
+        function openClearModal() {
+            document.querySelector('#clearModal h3').textContent = 'Clear All Fields?';
+            document.querySelector('#clearModal p').textContent = 'This will erase all entered data and remove the saved draft from your browser.';
+            document.getElementById('confirmClearBtn').textContent = 'Yes, Clear All';
+            const modal = document.getElementById('clearModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Individual Clear buttons act immediately; only Clear All asks for confirmation.
+        function clearIndividualField(fieldId) {
+            const field = document.getElementById(fieldId);
+            if (!field) return;
+            field.value = '';
+            if (field.classList.contains('auto-resize')) autoResize(field);
+            scheduleSave();
+            showToast(`${field.getAttribute('data-label') || 'Field'} cleared. Other fields are unchanged.`);
+        }
+
+        function closeClearModal() {
+            const modal = document.getElementById('clearModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmClearAll() {
+            // Cancel any pending auto-save so cleared data is not re-saved
+            clearTimeout(saveTimer);
+
+            // Clear every single field defined in FIELD_IDS
+            FIELD_IDS.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.value = '';
+                    if (el.classList.contains('auto-resize')) autoResize(el);
+                }
+            });
+
+            // Remove saved draft from localStorage completely
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {
+                console.error('Could not remove draft from localStorage:', e);
+            }
+
+            // Reset active field highlight and status indicators
+            closeClearModal();
+            activeFieldId = null;
+            document.querySelectorAll('[data-card]').forEach(card => card.classList.remove('active-card'));
+
+            const targetLabel = document.getElementById('activeTargetLabel');
+            if (targetLabel) {
+                targetLabel.innerHTML = `Target field: <span class="font-bold text-blue-700">Click any box to select</span>`;
+            }
+
+            const statusEl = document.getElementById('saveStatus');
+            if (statusEl) {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Draft Cleared</span>`;
+            }
+
+            showToast('All fields and saved draft cleared!');
+        }
+
+        // Copy formatted report to clipboard (using execCommand for iFrame compatibility)
+        function copyReport() {
+            const val = id => (document.getElementById(id)?.value || '').trim() || '-';
+            const report = [
+                'PROPERTY VALUATION OBSERVATION REPORT',
+                '====================================',
+                `LAT LONG: ${val('latLong')}`,
+                `CASE NAME: ${val('caseName')}`,
+                `DOCUMENTS RECEIVED:\n${val('documentsReceived')}`,
+                `ADDRESS AS PER DEED:\n${val('addressDeed')}`,
+                '',
+                'AS PER DEED BOUNDARIES',
+                `NORTH: ${val('deedBoundaryNorth')}`,
+                `SOUTH: ${val('deedBoundarySouth')}`,
+                `EAST: ${val('deedBoundaryEast')}`,
+                `WEST: ${val('deedBoundaryWest')}`,
+                '',
+                'DETAILS SUMMARY',
+                '---------------',
+                `Site Land Area: ${val('areaSite')}`,
+                `Deed Land Area: ${val('areaDeed')}`,
+                `Porcha Land Area: ${val('areaPorcha')}`,
+                `Conversion Land Area: ${val('areaConversion')}`,
+                `Mutation Land Area: ${val('areaMutation')}`,
+                '',
+                `OBSERVATION REMARKS:\n${val('observationRemarks')}`,
+                '',
+                `NEGATIVE REMARKS:\n${val('negativeRemarks')}`
+            ].join('\n');
+
+            const temp = document.createElement('textarea');
+            temp.value = report;
+            temp.style.position = 'fixed';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Formatted report copied to clipboard!');
+            } catch (e) {
+                showToast('Unable to copy automatically.');
+            }
+            document.body.removeChild(temp);
+        }
+
+        // Apply one text-format action to all four deed-boundary fields together.
+        function transformDeedBoundaries(mode) {
+            const ids = ['deedBoundaryNorth', 'deedBoundarySouth', 'deedBoundaryEast', 'deedBoundaryWest'];
+            ids.forEach(id => {
+                const field = document.getElementById(id);
+                if (!field) return;
+                field.value = convertText(field.value, mode);
+                if (field.classList.contains('auto-resize')) autoResize(field);
+            });
+            scheduleSave();
+            showToast(`All four deed boundaries converted to ${modeLabel(mode)}`);
+        }
+
+        // Copy the complete contents of an individual field (deed boundaries keep their dedicated copy button).
+        async function copyField(fieldId) {
+            const field = document.getElementById(fieldId);
+            if (!field) return;
+            const text = field.value ?? '';
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const temp = document.createElement('textarea');
+                    temp.value = text;
+                    temp.setAttribute('readonly', '');
+                    temp.style.position = 'fixed';
+                    temp.style.opacity = '0';
+                    document.body.appendChild(temp);
+                    temp.select();
+                    temp.setSelectionRange(0, temp.value.length);
+                    const copied = document.execCommand('copy');
+                    document.body.removeChild(temp);
+                    if (!copied) throw new Error('Copy command failed');
+                }
+                showToast(text ? 'Field output copied to clipboard!' : 'Field is empty; nothing to copy.');
+            } catch (e) {
+                showToast('Unable to copy automatically. Please copy manually.');
+            }
+        }
+
+        // Copy the complete deed-boundary section, including every character entered in all four fields.
+        async function copyDeedBoundaries() {
+            const val = id => document.getElementById(id)?.value ?? '';
+            const text = [
+                'AS PER DEED BOUNDARIES',
+                `NORTH: ${val('deedBoundaryNorth')}`,
+                `SOUTH: ${val('deedBoundarySouth')}`,
+                `EAST: ${val('deedBoundaryEast')}`,
+                `WEST: ${val('deedBoundaryWest')}`
+            ].join('\n');
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const temp = document.createElement('textarea');
+                    temp.value = text;
+                    temp.setAttribute('readonly', '');
+                    temp.style.position = 'fixed';
+                    temp.style.opacity = '0';
+                    document.body.appendChild(temp);
+                    temp.select();
+                    temp.setSelectionRange(0, temp.value.length);
+                    const copied = document.execCommand('copy');
+                    document.body.removeChild(temp);
+                    if (!copied) throw new Error('Copy command failed');
+                }
+                showToast('Complete deed-boundary output copied!');
+            } catch (e) {
+                showToast('Unable to copy automatically. Please copy manually.');
+            }
+        }
+
+        // Toast helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            msgEl.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2400);
+        }
+
+        /* LAND + NORMAL CALCULATOR LOGIC (DETAILS SUMMARY ONLY) */
+        let calcTargetFieldId = null;
+        let calcLandMode = 'acre';
+        let calcPrimaryOutput = '';
+        let normalCurrent = '0';
+        let normalPrevious = null;
+        let normalOp = null;
+        let normalNewNumber = false;
+
+        function openCalculator(fieldId) {
+            calcTargetFieldId = fieldId;
+            const field = document.getElementById(fieldId);
+            document.getElementById('calcTargetTitle').textContent = field ? field.getAttribute('data-label') : fieldId;
+            setActiveField(fieldId);
+            switchCalcTab('land');
+            setLandMode('acre');
+            clearLandCalculator();
+            normalClear();
+            const modal = document.getElementById('calcModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('landAmount').focus(), 50);
+        }
+
+        function closeCalculator() {
+            const modal = document.getElementById('calcModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchCalcTab(tab) {
+            const land = tab === 'land';
+            document.getElementById('landCalcPanel').classList.toggle('hidden', !land);
+            document.getElementById('normalCalcPanel').classList.toggle('hidden', land);
+            document.getElementById('landTabBtn').className = land ? 'btn-3d btn-3d-blue py-2.5 text-xs' : 'btn-3d btn-3d-light py-2.5 text-xs';
+            document.getElementById('normalTabBtn').className = land ? 'btn-3d btn-3d-light py-2.5 text-xs' : 'btn-3d btn-3d-blue py-2.5 text-xs';
+        }
+
+        function setLandMode(mode) {
+            calcLandMode = mode;
+            document.querySelectorAll('.land-mode-btn').forEach(btn => {
+                const active = btn.getAttribute('data-land-mode') === mode;
+                btn.className = active ? 'land-mode-btn btn-3d btn-3d-blue py-2 text-xs' : 'land-mode-btn btn-3d btn-3d-light py-2 text-xs';
+            });
+            const mixed = mode === 'mixed';
+            document.getElementById('landSingleInput').classList.toggle('hidden', mixed);
+            document.getElementById('landMixedInput').classList.toggle('hidden', !mixed);
+            document.getElementById('landInputLabel').textContent = mode === 'acre' ? 'Enter Acre' : mode === 'decimal' ? 'Enter Decimal' : 'Enter Satak';
+            document.getElementById('landCalcResult').classList.add('hidden');
+            document.getElementById('landCalcError').textContent = '';
+            calcPrimaryOutput = '';
+        }
+
+        function landFormat(value) {
+            if (!Number.isFinite(value)) return '—';
+            return Number(value.toFixed(8)).toLocaleString('en-IN', { maximumFractionDigits: 8 });
+        }
+
+        function showLandConversion(totalSqft, inputLabel, inputValue) {
+            const decimal = totalSqft / 435.6;
+            const rows = [
+                ['Acre', landFormat(totalSqft / 43560)],
+                ['Bigha', landFormat(totalSqft / 14400)],
+                ['Katha', landFormat(totalSqft / 720)],
+                ['Chhatak', landFormat(totalSqft / 45)],
+                ['Satak', landFormat(decimal)],
+                ['Decimal', landFormat(decimal)],
+                ['Square Feet', landFormat(totalSqft) + ' Sq.ft.']
+            ];
+            document.getElementById('landCalcOutput').innerHTML = rows.map(row =>
+                `<div class="flex justify-between gap-3 border-b border-blue-100 py-1.5"><span class="text-slate-600">${row[0]}</span><strong class="text-slate-800 text-right">${row[1]}</strong></div>`
+            ).join('');
+            document.getElementById('landCalcResult').classList.remove('hidden');
+            document.getElementById('landCalcError').textContent = '';
+            // The value inserted into the report field is the Decimal result.
+            calcPrimaryOutput = `${landFormat(decimal)} Decimal`;
+        }
+
+        function calculateLandConversion() {
+            let totalSqft;
+            let inputValue = '';
+            if (calcLandMode === 'mixed') {
+                const rawK = document.getElementById('landKatha').value.trim();
+                const rawC = document.getElementById('landChatak').value.trim();
+                const rawS = document.getElementById('landExtraSqft').value.trim();
+                if (!rawK && !rawC && !rawS) {
+                    document.getElementById('landCalcError').textContent = 'Please enter at least one value.';
+                    return;
+                }
+                const k = rawK === '' ? 0 : Number(rawK);
+                const c = rawC === '' ? 0 : Number(rawC);
+                const s = rawS === '' ? 0 : Number(rawS);
+                if (![k, c, s].every(Number.isFinite) || [k, c, s].some(v => v < 0)) {
+                    document.getElementById('landCalcError').textContent = 'Please enter valid non-negative numbers.';
+                    return;
+                }
+                totalSqft = k * 720 + c * 45 + s;
+                inputValue = `${k} Katha + ${c} Chatak + ${s} Sq.ft.`;
+            } else {
+                const raw = document.getElementById('landAmount').value.trim();
+                if (raw === '') {
+                    document.getElementById('landCalcError').textContent = 'Please enter a value.';
+                    return;
+                }
+                const value = Number(raw);
+                if (!Number.isFinite(value) || value < 0) {
+                    document.getElementById('landCalcError').textContent = 'Please enter a valid non-negative number.';
+                    return;
+                }
+                inputValue = `${raw} ${calcLandMode === 'acre' ? 'Acre' : calcLandMode === 'decimal' ? 'Decimal' : 'Satak'}`;
+                totalSqft = calcLandMode === 'acre' ? value * 43560 : value * 435.6;
+            }
+            showLandConversion(totalSqft, calcLandMode, inputValue);
+        }
+
+        function clearLandCalculator() {
+            ['landAmount', 'landKatha', 'landChatak', 'landExtraSqft'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('landCalcResult').classList.add('hidden');
+            document.getElementById('landCalcError').textContent = '';
+            document.getElementById('landCalcOutput').innerHTML = '';
+            calcPrimaryOutput = '';
+        }
+
+        function insertCalcResult() {
+            if (!calcTargetFieldId) return;
+            let finalText = '';
+            if (!document.getElementById('normalCalcPanel').classList.contains('hidden')) {
+                if (normalCurrent === 'Error') { showToast('Please calculate a valid number first.'); return; }
+                finalText = normalCurrent;
+            } else {
+                if (!calcPrimaryOutput) { showToast('Please calculate the land area first.'); return; }
+                finalText = calcPrimaryOutput;
+            }
+            const targetField = document.getElementById(calcTargetFieldId);
+            if (targetField) {
+                targetField.value = finalText;
+                if (targetField.classList.contains('auto-resize')) autoResize(targetField);
+                scheduleSave();
+                showToast(`Inserted "${finalText}" into ${targetField.getAttribute('data-label')}`);
+            }
+            closeCalculator();
+        }
+
+        // Normal calculator keypad logic
+        function updateNormalScreen() {
+            document.getElementById('normalCalcScreen').textContent = normalCurrent;
+        }
+        function normalDigit(value) {
+            if (normalCurrent === 'Error') normalClear();
+            if (normalNewNumber) { normalCurrent = value === '.' ? '0.' : value; normalNewNumber = false; }
+            else {
+                if (value === '.' && normalCurrent.includes('.')) return;
+                normalCurrent = normalCurrent === '0' && value !== '.' ? value : normalCurrent + value;
+            }
+            updateNormalScreen();
+        }
+        function normalOperator(op) {
+            if (normalCurrent === 'Error') return;
+            if (normalOp && !normalNewNumber) normalEquals();
+            normalPrevious = Number(normalCurrent);
+            normalOp = op;
+            document.getElementById('normalCalcHistory').textContent = normalCurrent + ' ' + op;
+            normalNewNumber = true;
+        }
+        function normalEquals() {
+            if (normalPrevious === null || normalOp === null) return;
+            const a = normalPrevious, b = Number(normalCurrent);
+            let answer;
+            if (normalOp === '+') answer = a + b;
+            if (normalOp === '-') answer = a - b;
+            if (normalOp === '*') answer = a * b;
+            if (normalOp === '/') answer = b === 0 ? NaN : a / b;
+            document.getElementById('normalCalcHistory').textContent = `${a} ${normalOp} ${b} =`;
+            normalCurrent = Number.isFinite(answer) ? String(Number(answer.toPrecision(12))) : 'Error';
+            normalPrevious = null; normalOp = null; normalNewNumber = true;
+            updateNormalScreen();
+        }
+        function normalClear() {
+            normalCurrent = '0'; normalPrevious = null; normalOp = null; normalNewNumber = false;
+            document.getElementById('normalCalcHistory').textContent = '';
+            updateNormalScreen();
+        }
+        function normalBackspace() {
+            if (normalNewNumber || normalCurrent === 'Error') return;
+            normalCurrent = normalCurrent.length > 1 ? normalCurrent.slice(0, -1) : '0';
+            if (normalCurrent === '-') normalCurrent = '0';
+            updateNormalScreen();
+        }
+        function normalPercent() {
+            if (normalCurrent === 'Error') return;
+            normalCurrent = String(Number(normalCurrent) / 100);
+            updateNormalScreen();
+        }
+        function normalSign() {
+            if (normalCurrent === '0' || normalCurrent === 'Error') return;
+            normalCurrent = String(-Number(normalCurrent));
+            updateNormalScreen();
+        }
+
+    </script>
+</body>
+</html>
